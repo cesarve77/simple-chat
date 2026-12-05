@@ -5,7 +5,7 @@ Package.describe({
     git: "https://github.com/cesarve77/simple-chat"
 });
 Package.onUse(function (api) {
-    api.versionsFrom('1.4');
+    api.versionsFrom(['2.8.0', '3.0']);
 
     api.use([
         'templating',
