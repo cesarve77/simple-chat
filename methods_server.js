@@ -21,7 +21,7 @@ Meteor.methods({
         if (!message)
             throw new Meteor.Error(403, "Message does not exist")
         const room = await Rooms.findOneAsync(message.roomId)
-        if (!_.contains(message.receivedBy, username)) {
+        if (!(message.receivedBy || []).includes(username)) {
             return await Chats.updateAsync(id, {
                 $addToSet: {receivedBy: username},
                 $set: {receivedAll: room.usernames.length - 2 <= message.receivedBy.length}
@@ -78,7 +78,7 @@ Meteor.methods({
         if (!message)
             throw new Meteor.Error(403, "Message does not exist")
         const room = await Rooms.findOneAsync(message.roomId)
-        if (!_.contains(message.viewedBy, username)) {
+        if (!(message.viewedBy || []).includes(username)) {
             return await Chats.updateAsync(id, {
                 $addToSet: {viewedBy: username},
                 $set: {viewedAll: room.usernames.length - 2 <= message.viewedBy.length}

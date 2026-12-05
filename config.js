@@ -41,7 +41,7 @@ export const SimpleChat = {
     },
     configure: function (options) {
         this.options = this.options || {};
-        _.extend(this.options, options);
+        Object.assign(this.options, options);
         return this;
     }
 }
