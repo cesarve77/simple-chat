@@ -98,6 +98,8 @@ SimpleChat.configure ({
         return true
     },
     // On the server, onNewMessage, onReceiveMessage, onJoin and onLeft may be async functions
+    // (they are awaited: return the Promise, e.g. `return Meteor.callAsync(...)`; on Meteor 3
+    // Meteor.call doesn't wait on the server)
     onNewMessage:function(msg){  //both
     },
     onReceiveMessage:function(id, message, room){ //server
@@ -149,6 +151,8 @@ allow: function(message, roomId, username, avatar, name){
 - Works on Meteor 2.8+ and Meteor 3: the server uses the async collection methods
   (`findOneAsync`, `insertAsync`, `updateAsync`, `upsertAsync`).
 - On the server, the `onNewMessage`, `onReceiveMessage`, `onJoin` and `onLeft` hooks may be async functions.
+  They are awaited, so a hook must return its Promise (for example `return Meteor.callAsync(...)`):
+  on Meteor 3, `Meteor.call` on the server returns a Promise and doesn't wait.
 - No longer relies on the global `_` (underscore).
 - `moment` updated to 2.31.0.
 - Removed the 800 ms delays left in development mode; errors are thrown with `new Meteor.Error`.
