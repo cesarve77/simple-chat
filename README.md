@@ -97,6 +97,7 @@ SimpleChat.configure ({
        return isLoggedAndHasAccessSendMessages(this.userId)
         return true
     },
+    // On the server, onNewMessage, onReceiveMessage, onJoin and onLeft may be async functions
     onNewMessage:function(msg){  //both
     },
     onReceiveMessage:function(id, message, room){ //server
@@ -137,6 +138,20 @@ allow: function(message, roomId, username, avatar, name){
     return true
 },
 ```
+
+`publishChats` and `allow` are called synchronously: they must return a boolean, not a Promise
+(an async function returns a Promise, which counts as `true`).
+
+## Changelog
+
+### 0.5.0
+
+- Works on Meteor 2.8+ and Meteor 3: the server uses the async collection methods
+  (`findOneAsync`, `insertAsync`, `updateAsync`, `upsertAsync`).
+- On the server, the `onNewMessage`, `onReceiveMessage`, `onJoin` and `onLeft` hooks may be async functions.
+- No longer relies on the global `_` (underscore).
+- `moment` updated to 2.31.0.
+- Removed the 800 ms delays left in development mode; errors are thrown with `new Meteor.Error`.
 
 # Styling
 
