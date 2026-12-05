@@ -23,5 +23,5 @@ Package.onUse(function (api) {
 });
 
 Npm.depends({
-    moment: '2.15.2'
+    moment: '2.31.0'
 });
