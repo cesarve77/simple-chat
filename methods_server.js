@@ -20,7 +20,7 @@ Meteor.methods({
         Meteor._sleepForMs(800 * Meteor.isDevelopment)
         const message = Chats.findOne(id, {fields: {roomId: 1, receivedBy: 1}})
         if (!message)
-            throw Meteor.Error(403, "Message does not exist")
+            throw new Meteor.Error(403, "Message does not exist")
         const room = Rooms.findOne(message.roomId)
         if (!_.contains(message.receivedBy, username)) {
             return Chats.update(id, {
@@ -77,7 +77,7 @@ Meteor.methods({
 
         const message = Chats.findOne(id, {fields: {roomId: 1, viewedBy: 1}})
         if (!message)
-            throw Meteor.Error(403, "Message does not exist")
+            throw new Meteor.Error(403, "Message does not exist")
         const room = Rooms.findOne(message.roomId)
         if (!_.contains(message.viewedBy, username)) {
             return Chats.update(id, {
