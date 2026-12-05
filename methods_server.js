@@ -9,7 +9,7 @@ import {SimpleChat} from './config'
 
 //todo improve security, for now any body con access to this methods and potentially change the data  (off messages recieved or room joins no a big deal but have to be fixed)
 Meteor.methods({
-    "SimpleChat.messageReceived": function (id, username) {
+    "SimpleChat.messageReceived": async function (id, username) {
 
         check(id, String)
         check(username, String)
@@ -17,20 +17,20 @@ Meteor.methods({
         this.unblock()
         if (!SimpleChat.options.showReceived) return false
 
-        const message = Chats.findOne(id, {fields: {roomId: 1, receivedBy: 1}})
+        const message = await Chats.findOneAsync(id, {fields: {roomId: 1, receivedBy: 1}})
         if (!message)
             throw new Meteor.Error(403, "Message does not exist")
-        const room = Rooms.findOne(message.roomId)
+        const room = await Rooms.findOneAsync(message.roomId)
         if (!_.contains(message.receivedBy, username)) {
-            return Chats.update(id, {
+            return await Chats.updateAsync(id, {
                 $addToSet: {receivedBy: username},
                 $set: {receivedAll: room.usernames.length - 2 <= message.receivedBy.length}
             })
         }
-        SimpleChat.options.onReceiveMessage(id, message, room)
+        await SimpleChat.options.onReceiveMessage(id, message, room)
         return false
     },
-    "SimpleChat.join": function (roomId, username, avatar, name) {
+    "SimpleChat.join": async function (roomId, username, avatar, name) {
         check(roomId, String);
         check(username, String);
         check(avatar, Match.Maybe(String));
@@ -39,7 +39,7 @@ Meteor.methods({
         if (!SimpleChat.options.showViewed) return false
         const date = new Date()
         if (SimpleChat.options.showJoined) {
-            Chats.insert({
+            await Chats.insertAsync({
                 roomId,
                 username,
                 name,
@@ -48,32 +48,38 @@ Meteor.methods({
                 join: true
             })
         }
-        Rooms.upsert(roomId, {$addToSet: {usernames: username}})
-        this.connection.onClose(function () {
-            Chats.insert({
-                roomId,
-                username,
-                name,
-                avatar,
-                date: new Date(),
-                join: false
-            })
-            Rooms.update(roomId, {$pull: {usernames: username}})
-            SimpleChat.options.onLeft(roomId, username, name, date)
+        await Rooms.upsertAsync(roomId, {$addToSet: {usernames: username}})
+        this.connection.onClose(async function () {
+            // Nothing waits for this callback: log its errors like Meteor
+            // does for a synchronous one
+            try {
+                await Chats.insertAsync({
+                    roomId,
+                    username,
+                    name,
+                    avatar,
+                    date: new Date(),
+                    join: false
+                })
+                await Rooms.updateAsync(roomId, {$pull: {usernames: username}})
+                await SimpleChat.options.onLeft(roomId, username, name, date)
+            } catch (error) {
+                Meteor._debug("Exception in SimpleChat connection onClose callback:", error)
+            }
         })
-        SimpleChat.options.onJoin(roomId, username, name, date)
+        await SimpleChat.options.onJoin(roomId, username, name, date)
     },
-    "SimpleChat.messageViewed": function (id, username) {
+    "SimpleChat.messageViewed": async function (id, username) {
         check(id, String);
         check(username, String);
         this.unblock()
         if (!SimpleChat.options.showViewed) return false
-        const message = Chats.findOne(id, {fields: {roomId: 1, viewedBy: 1}})
+        const message = await Chats.findOneAsync(id, {fields: {roomId: 1, viewedBy: 1}})
         if (!message)
             throw new Meteor.Error(403, "Message does not exist")
-        const room = Rooms.findOne(message.roomId)
+        const room = await Rooms.findOneAsync(message.roomId)
         if (!_.contains(message.viewedBy, username)) {
-            return Chats.update(id, {
+            return await Chats.updateAsync(id, {
                 $addToSet: {viewedBy: username},
                 $set: {viewedAll: room.usernames.length - 2 <= message.viewedBy.length}
             })

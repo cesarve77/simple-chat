@@ -3,6 +3,14 @@ import {check} from 'meteor/check'
 import {Match} from 'meteor/check'
 import {Chats} from './collections'
 import {SimpleChat} from './config'
+
+// Server: insert the message, then run the onNewMessage hook (it may be async)
+const insertMessage = async function (msg) {
+    msg._id = await Chats.insertAsync(msg)
+    await SimpleChat.options.onNewMessage(msg)
+    return msg
+}
+
 Meteor.methods({
     "SimpleChat.newMessage": function (message, roomId, username, avatar, name, custom) {
         check(message, String);
@@ -32,8 +40,12 @@ Meteor.methods({
             custom,
             date: new Date()
         }
-        msg._id=Chats.insert(msg)
-        SimpleChat.options.onNewMessage(msg)
-        return msg
+        if (this.isSimulation) {
+            // Client stub: minimongo stays synchronous
+            msg._id=Chats.insert(msg)
+            SimpleChat.options.onNewMessage(msg)
+            return msg
+        }
+        return insertMessage(msg)
     }
 });
