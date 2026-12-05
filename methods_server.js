@@ -17,7 +17,6 @@ Meteor.methods({
         this.unblock()
         if (!SimpleChat.options.showReceived) return false
 
-        Meteor._sleepForMs(800 * Meteor.isDevelopment)
         const message = Chats.findOne(id, {fields: {roomId: 1, receivedBy: 1}})
         if (!message)
             throw new Meteor.Error(403, "Message does not exist")
@@ -38,9 +37,6 @@ Meteor.methods({
         check(name, Match.Maybe(String));
         this.unblock()
         if (!SimpleChat.options.showViewed) return false
-        //todo remove
-        Meteor._sleepForMs(800 * Meteor.isDevelopment)
-
         const date = new Date()
         if (SimpleChat.options.showJoined) {
             Chats.insert({
@@ -72,9 +68,6 @@ Meteor.methods({
         check(username, String);
         this.unblock()
         if (!SimpleChat.options.showViewed) return false
-        //todo remove
-        Meteor._sleepForMs(800 * Meteor.isDevelopment)
-
         const message = Chats.findOne(id, {fields: {roomId: 1, viewedBy: 1}})
         if (!message)
             throw new Meteor.Error(403, "Message does not exist")
