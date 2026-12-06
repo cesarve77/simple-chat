@@ -16,6 +16,11 @@ Package.onUse(function (api) {
         'reactive-var'
     ])
     api.use(['check'], ['server', 'client'])
+    // Not imported from the JS modules: Meteor makes the font URLs relative,
+    // and in an injected <style> they then resolve against the page's path
+    // (e.g. /projects/packages/...). In the app's stylesheet they resolve
+    // against the root.
+    api.addFiles(['window.css', 'spinner.css'], 'client')
     api.addAssets(['assets/bell.mp3'],'client')
     api.addAssets(['assets/fonts/chat.eot','assets/fonts/chat.woff','assets/fonts/chat.svg','assets/fonts/chat.ttf'],'client')
     api.mainModule('client.js', 'client');

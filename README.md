@@ -156,6 +156,8 @@ allow: function(message, roomId, username, avatar, name){
 - No longer relies on the global `_` (underscore).
 - `moment` updated to 2.31.0.
 - Removed the 800 ms delays left in development mode; errors are thrown with `new Meteor.Error`.
+- The chat icon font loads on every page: the CSS is added with `api.addFiles` instead of imported from JS
+  (in an injected `<style>` the font URLs resolved against the page's path, e.g. `/projects/packages/...`).
 
 # Styling
 
