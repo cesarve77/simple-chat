@@ -3,9 +3,7 @@ import {Meteor} from 'meteor/meteor'
 import {Chats} from './collections'
 import {SimpleChat} from './config'
 import moment from 'moment'
-import './window.css'
 import './window.html'
-import './spinner.css'
 import './spinner.html'
 import './input.html'
 import './loadmore.html'
@@ -160,7 +158,7 @@ Template.SimpleChatWindow.helpers({
             added: (id, doc) => {
                 const username = template.getUsername()
                 if (template.showReceived) {
-                    if (!_.contains(doc.receivedBy, username) && doc.message) {
+                    if (!(doc.receivedBy || []).includes(username) && doc.message) {
                         Meteor.call('SimpleChat.messageReceived', id, username)
                     }
                 }
@@ -173,7 +171,7 @@ Template.SimpleChatWindow.helpers({
         return chats;
     },
     viewedMe: function () {
-        return Template.instance().getUsername() == this.username || _.contains(this.viewedBy, Template.instance().getUsername())
+        return Template.instance().getUsername() == this.username || (this.viewedBy || []).includes(Template.instance().getUsername())
     },
     hasMore: function () {
         return Chats.find({roomId: Template.instance().getRoomId()}, {
